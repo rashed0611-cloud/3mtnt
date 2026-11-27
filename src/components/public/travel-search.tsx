@@ -1,96 +1,147 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
-import {
-  BedDouble,
-  CalendarDays,
-  Compass,
-  FileCheck2,
-  Hotel,
-  Landmark,
-  MapPin,
-  Palmtree,
-  Plane,
-  Search,
-  Users,
-} from "lucide-react";
-import { FlightSearchForm } from "@/components/public/flight-search-form";
-import { addDaysISO, todayISO } from "@/lib/flights";
-import { cn } from "@/lib/utils";
+import { FileCheck2, Hotel, Landmark, MessageCircle, Palmtree, Plane } from "lucide-react";
+import { waLink } from "@/lib/site-facts";
+import { cn, formatMoney } from "@/lib/utils";
 
 const TABS = [
+  { key: "holidays", label: "Holidays", icon: Palmtree },
   { key: "flights", label: "Flights", icon: Plane },
   { key: "hotels", label: "Hotels", icon: Hotel },
-  { key: "holidays", label: "Holidays", icon: Palmtree },
   { key: "visa", label: "Visa", icon: FileCheck2 },
   { key: "hajj", label: "Hajj & Umrah", icon: Landmark },
 ] as const;
 
 type TabKey = (typeof TABS)[number]["key"];
 
+export type HajjOption = { id: string; title: string; days: number; price: number };
+
 const inputClass =
   "h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-[12.5px] font-medium text-ink outline-none transition focus:border-primary/40 focus:bg-white focus:ring-2 focus:ring-primary/10";
 const labelClass = "mb-1 block text-[10px] font-semibold uppercase tracking-wide text-slate-500";
-const searchButtonClass =
+const buttonClass =
   "inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-primary px-6 text-[12.5px] font-semibold text-white shadow-sm transition hover:bg-primary-strong lg:w-auto";
 
+function monthLabel(value: string) {
+  if (!value) return "Not decided yet";
+  const date = new Date(`${value}-01T00:00:00`);
+  return Number.isNaN(date.getTime())
+    ? value
+    : date.toLocaleDateString("en-GB", { month: "long", year: "numeric" });
+}
+
+function dateLabel(value: string) {
+  if (!value) return "Not decided yet";
+  const date = new Date(`${value}T00:00:00`);
+  return Number.isNaN(date.getTime())
+    ? value
+    : date.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+}
+
+/**
+ * OTA-style tabbed enquiry widget. The desk takes no payment online, so every
+ * tab ends the same way: WhatsApp opens with the request pre-filled, and a
+ * specialist replies with live availability and a written quote.
+ */
 export function TravelSearch({
   hotelLocations,
   holidayDestinations,
   visaCountries,
+  hajjPackages = [],
+  whatsapp = "",
   className,
 }: {
   hotelLocations: string[];
   holidayDestinations: string[];
   visaCountries: string[];
+  hajjPackages?: HajjOption[];
+  whatsapp?: string;
   className?: string;
 }) {
-  const router = useRouter();
-  const today = todayISO();
-  const [tab, setTab] = useState<TabKey>("flights");
-
-  const [hotelLocation, setHotelLocation] = useState("");
-  const [checkIn, setCheckIn] = useState(addDaysISO(today, 21));
-  const [checkOut, setCheckOut] = useState(addDaysISO(today, 24));
-  const [hotelAdults, setHotelAdults] = useState(2);
-  const [rooms] = useState(1);
+  const [tab, setTab] = useState<TabKey>("holidays");
 
   const [holidayDestination, setHolidayDestination] = useState("");
-  const [holidayType, setHolidayType] = useState("");
-  const [travellers, setTravellers] = useState(2);
+  const [holidayMonth, setHolidayMonth] = useState("");
+  const [holidayTravellers, setHolidayTravellers] = useState("2 adults");
+
+  const [flightFrom, setFlightFrom] = useState("");
+  const [flightTo, setFlightTo] = useState("");
+  const [flightDepart, setFlightDepart] = useState("");
+  const [flightReturn, setFlightReturn] = useState("");
+  const [flightPassengers, setFlightPassengers] = useState("1 adult");
+  const [flightCabin, setFlightCabin] = useState("Economy");
+
+  const [hotelPlace, setHotelPlace] = useState("");
+  const [hotelCheckIn, setHotelCheckIn] = useState("");
+  const [hotelCheckOut, setHotelCheckOut] = useState("");
+  const [hotelRooms, setHotelRooms] = useState("1 room");
+  const [hotelGuests, setHotelGuests] = useState("2 guests");
 
   const [visaCountry, setVisaCountry] = useState("");
-  const [hajjKind, setHajjKind] = useState("");
+  const [visaApplicants, setVisaApplicants] = useState("1 applicant");
+  const [visaDate, setVisaDate] = useState("");
 
-  function searchHotels(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const params = new URLSearchParams();
-    if (hotelLocation) params.set("location", hotelLocation);
-    params.set("checkIn", checkIn);
-    params.set("checkOut", checkOut);
-    params.set("adults", String(hotelAdults));
-    params.set("rooms", String(rooms));
-    router.push(`/hotels?${params.toString()}`);
+  const [hajjPackageId, setHajjPackageId] = useState("");
+  const [hajjPilgrims, setHajjPilgrims] = useState("1 pilgrim");
+
+  function openWhatsApp(lines: string[]) {
+    window.open(waLink(lines.join("\n"), whatsapp), "_blank", "noopener,noreferrer");
   }
 
-  function searchHolidays(event: React.FormEvent<HTMLFormElement>) {
+  function submitHolidays(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const params = new URLSearchParams();
-    if (holidayDestination) params.set("destination", holidayDestination);
-    if (holidayType) params.set("type", holidayType);
-    params.set("travellers", String(travellers));
-    router.push(`/tours?${params.toString()}`);
+    openWhatsApp([
+      "Assalamu Alaikum! I would like holiday quotes from 3M Tours & Travels.",
+      `Destination: ${holidayDestination || "Please advise me"}`,
+      `Travel month: ${monthLabel(holidayMonth)}`,
+      `Travellers: ${holidayTravellers}`,
+    ]);
   }
 
-  function searchVisa(event: React.FormEvent<HTMLFormElement>) {
+  function submitFlights(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    router.push(visaCountry ? `/visas?country=${encodeURIComponent(visaCountry)}` : "/visas");
+    openWhatsApp([
+      "Assalamu Alaikum! Please check flight fares for me.",
+      `Flying from: ${flightFrom || "—"}`,
+      `Flying to: ${flightTo || "—"}`,
+      `Departure date: ${dateLabel(flightDepart)}`,
+      `Return date: ${flightReturn ? dateLabel(flightReturn) : "One way / not decided"}`,
+      `Passengers: ${flightPassengers}`,
+      `Cabin: ${flightCabin}`,
+    ]);
   }
 
-  function searchHajj(event: React.FormEvent<HTMLFormElement>) {
+  function submitHotels(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    router.push(hajjKind ? `/hajj-umrah?kind=${encodeURIComponent(hajjKind)}` : "/hajj-umrah");
+    openWhatsApp([
+      "Assalamu Alaikum! Please send me hotel options.",
+      `City or destination: ${hotelPlace || "Please advise me"}`,
+      `Check-in: ${dateLabel(hotelCheckIn)}`,
+      `Check-out: ${dateLabel(hotelCheckOut)}`,
+      `Rooms: ${hotelRooms}`,
+      `Guests: ${hotelGuests}`,
+    ]);
+  }
+
+  function submitVisa(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    openWhatsApp([
+      "Assalamu Alaikum! I want to ask about a visa.",
+      `Country: ${visaCountry || "Please advise me"}`,
+      `Applicants: ${visaApplicants}`,
+      `Planned travel date: ${dateLabel(visaDate)}`,
+    ]);
+  }
+
+  function submitHajj(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const pkg = hajjPackages.find((item) => item.id === hajjPackageId);
+    openWhatsApp([
+      "Assalamu Alaikum! I want to enquire about a Hajj / Umrah package.",
+      `Package: ${pkg ? `${pkg.title} — ${pkg.days} days — ${formatMoney(pkg.price, "BDT", 0)} per pilgrim` : "Not sure yet — please advise me"}`,
+      `Pilgrims: ${hajjPilgrims}`,
+    ]);
   }
 
   return (
@@ -100,7 +151,7 @@ export function TravelSearch({
         className,
       )}
     >
-      <div className="flex flex-wrap gap-1.5 border-b border-slate-100 pb-3" role="tablist" aria-label="Travel search">
+      <div className="flex flex-wrap gap-1.5 border-b border-slate-100 pb-3" role="tablist" aria-label="Travel enquiry">
         {TABS.map(({ key, label, icon: Icon }) => (
           <button
             key={key}
@@ -119,196 +170,292 @@ export function TravelSearch({
       </div>
 
       <div className="pt-3">
-        {tab === "flights" ? <FlightSearchForm bare compact /> : null}
-
-        {tab === "hotels" ? (
-          <form onSubmit={searchHotels} className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1fr_0.8fr_auto]">
+        {tab === "holidays" ? (
+          <form onSubmit={submitHolidays} className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_auto]">
             <div>
-              <label className={labelClass} htmlFor="travel-hotel-location">Where to</label>
-              <div className="relative">
-                <MapPin className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
-                <select
-                  id="travel-hotel-location"
-                  value={hotelLocation}
-                  onChange={(event) => setHotelLocation(event.target.value)}
-                  className={cn(inputClass, "appearance-none pl-9")}
-                >
-                  <option value="">Any destination</option>
-                  {hotelLocations.map((location) => (
-                    <option key={location} value={location}>{location}</option>
-                  ))}
-                </select>
-              </div>
-            </div>
-            <div>
-              <label className={labelClass} htmlFor="travel-check-in">Check-in</label>
-              <input
-                id="travel-check-in"
-                type="date"
-                value={checkIn}
-                min={today}
-                onChange={(event) => {
-                  setCheckIn(event.target.value);
-                  if (checkOut <= event.target.value) setCheckOut(addDaysISO(event.target.value, 3));
-                }}
-                className={inputClass}
-              />
-            </div>
-            <div>
-              <label className={labelClass} htmlFor="travel-check-out">Check-out</label>
-              <input
-                id="travel-check-out"
-                type="date"
-                value={checkOut}
-                min={addDaysISO(checkIn, 1)}
-                onChange={(event) => setCheckOut(event.target.value)}
-                className={inputClass}
-              />
-            </div>
-            <div>
-              <label className={labelClass} htmlFor="travel-hotel-guests">Guests</label>
+              <label className={labelClass} htmlFor="wa-holiday-destination">Destination</label>
               <select
-                id="travel-hotel-guests"
-                value={hotelAdults}
-                onChange={(event) => setHotelAdults(Number(event.target.value))}
+                id="wa-holiday-destination"
+                value={holidayDestination}
+                onChange={(event) => setHolidayDestination(event.target.value)}
                 className={inputClass}
               >
-                {[1, 2, 3, 4, 5, 6].map((count) => (
-                  <option key={count} value={count}>{count} {count === 1 ? "guest" : "guests"}</option>
+                <option value="">Somewhere else — advise me</option>
+                {holidayDestinations.map((destination) => (
+                  <option key={destination} value={destination}>{destination}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className={labelClass} htmlFor="wa-holiday-month">Travel month</label>
+              <input
+                id="wa-holiday-month"
+                type="month"
+                value={holidayMonth}
+                onChange={(event) => setHolidayMonth(event.target.value)}
+                className={inputClass}
+              />
+            </div>
+            <div>
+              <label className={labelClass} htmlFor="wa-holiday-travellers">Travellers</label>
+              <select
+                id="wa-holiday-travellers"
+                value={holidayTravellers}
+                onChange={(event) => setHolidayTravellers(event.target.value)}
+                className={inputClass}
+              >
+                {["1 adult", "2 adults", "2 adults, 1 child", "2 adults, 2 children", "Group of 5+"].map((option) => (
+                  <option key={option} value={option}>{option}</option>
                 ))}
               </select>
             </div>
             <div className="flex items-end">
-              <button type="submit" className={searchButtonClass}>
-                <Search className="h-3.5 w-3.5" /> Search hotels
+              <button type="submit" className={buttonClass}>
+                <MessageCircle className="h-3.5 w-3.5" /> Get holiday quotes on WhatsApp
               </button>
             </div>
-            <input type="hidden" name="rooms" value={rooms} />
-            <p className="flex items-center gap-1.5 text-[10.5px] text-slate-400 sm:col-span-2 lg:col-span-5">
-              <BedDouble className="h-3.5 w-3.5" /> {rooms} room{rooms === 1 ? "" : "s"} · nightly rates in BDT · breakfast options shown on each hotel
-            </p>
           </form>
         ) : null}
 
-        {tab === "holidays" ? (
-          <form onSubmit={searchHolidays} className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_0.9fr_auto]">
+        {tab === "flights" ? (
+          <form onSubmit={submitFlights} className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
             <div>
-              <label className={labelClass} htmlFor="travel-holiday-destination">Destination</label>
-              <div className="relative">
-                <Compass className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
-                <select
-                  id="travel-holiday-destination"
-                  value={holidayDestination}
-                  onChange={(event) => setHolidayDestination(event.target.value)}
-                  className={cn(inputClass, "appearance-none pl-9")}
-                >
-                  <option value="">Anywhere worth going</option>
-                  {holidayDestinations.map((destination) => (
-                    <option key={destination} value={destination}>{destination}</option>
-                  ))}
-                </select>
-              </div>
+              <label className={labelClass} htmlFor="wa-flight-from">Flying from</label>
+              <input
+                id="wa-flight-from"
+                type="text"
+                value={flightFrom}
+                onChange={(event) => setFlightFrom(event.target.value)}
+                placeholder="e.g. Dhaka"
+                className={inputClass}
+              />
             </div>
             <div>
-              <label className={labelClass} htmlFor="travel-holiday-type">Holiday style</label>
-              <select
-                id="travel-holiday-type"
-                value={holidayType}
-                onChange={(event) => setHolidayType(event.target.value)}
+              <label className={labelClass} htmlFor="wa-flight-to">Flying to</label>
+              <input
+                id="wa-flight-to"
+                type="text"
+                value={flightTo}
+                onChange={(event) => setFlightTo(event.target.value)}
+                placeholder="e.g. Dubai"
                 className={inputClass}
-              >
-                <option value="">Any style</option>
-                <option value="group">Group tour</option>
-                <option value="private">Private journey</option>
-                <option value="fixed_departure">Fixed departure</option>
-                <option value="custom">Custom itinerary</option>
-              </select>
+              />
             </div>
             <div>
-              <label className={labelClass} htmlFor="travel-holiday-travellers">Travellers</label>
+              <label className={labelClass} htmlFor="wa-flight-cabin">Cabin</label>
               <select
-                id="travel-holiday-travellers"
-                value={travellers}
-                onChange={(event) => setTravellers(Number(event.target.value))}
+                id="wa-flight-cabin"
+                value={flightCabin}
+                onChange={(event) => setFlightCabin(event.target.value)}
                 className={inputClass}
               >
-                {[1, 2, 3, 4, 5, 6, 7, 8].map((count) => (
-                  <option key={count} value={count}>{count} {count === 1 ? "traveller" : "travellers"}</option>
+                {["Economy", "Premium economy", "Business"].map((option) => (
+                  <option key={option} value={option}>{option}</option>
                 ))}
               </select>
             </div>
+            <div>
+              <label className={labelClass} htmlFor="wa-flight-depart">Departure date</label>
+              <input
+                id="wa-flight-depart"
+                type="date"
+                value={flightDepart}
+                onChange={(event) => setFlightDepart(event.target.value)}
+                className={inputClass}
+              />
+            </div>
+            <div>
+              <label className={labelClass} htmlFor="wa-flight-return">Return date (optional)</label>
+              <input
+                id="wa-flight-return"
+                type="date"
+                value={flightReturn}
+                onChange={(event) => setFlightReturn(event.target.value)}
+                className={inputClass}
+              />
+            </div>
+            <div>
+              <label className={labelClass} htmlFor="wa-flight-passengers">Passengers</label>
+              <select
+                id="wa-flight-passengers"
+                value={flightPassengers}
+                onChange={(event) => setFlightPassengers(event.target.value)}
+                className={inputClass}
+              >
+                {["1 adult", "2 adults", "3 adults", "Family (adults + children)", "Group of 5+"].map((option) => (
+                  <option key={option} value={option}>{option}</option>
+                ))}
+              </select>
+            </div>
+            <div className="flex items-end sm:col-span-2 lg:col-span-3 lg:justify-end">
+              <button type="submit" className={buttonClass}>
+                <MessageCircle className="h-3.5 w-3.5" /> Ask for flight fares on WhatsApp
+              </button>
+            </div>
+          </form>
+        ) : null}
+
+        {tab === "hotels" ? (
+          <form onSubmit={submitHotels} className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+            <div>
+              <label className={labelClass} htmlFor="wa-hotel-place">City or destination</label>
+              <select
+                id="wa-hotel-place"
+                value={hotelPlace}
+                onChange={(event) => setHotelPlace(event.target.value)}
+                className={inputClass}
+              >
+                <option value="">Anywhere — advise me</option>
+                {hotelLocations.map((location) => (
+                  <option key={location} value={location}>{location}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className={labelClass} htmlFor="wa-hotel-rooms">Rooms</label>
+              <select
+                id="wa-hotel-rooms"
+                value={hotelRooms}
+                onChange={(event) => setHotelRooms(event.target.value)}
+                className={inputClass}
+              >
+                {["1 room", "2 rooms", "3 rooms", "4+ rooms"].map((option) => (
+                  <option key={option} value={option}>{option}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className={labelClass} htmlFor="wa-hotel-guests">Guests</label>
+              <select
+                id="wa-hotel-guests"
+                value={hotelGuests}
+                onChange={(event) => setHotelGuests(event.target.value)}
+                className={inputClass}
+              >
+                {["1 guest", "2 guests", "3 guests", "4 guests", "5+ guests"].map((option) => (
+                  <option key={option} value={option}>{option}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className={labelClass} htmlFor="wa-hotel-checkin">Check-in</label>
+              <input
+                id="wa-hotel-checkin"
+                type="date"
+                value={hotelCheckIn}
+                onChange={(event) => setHotelCheckIn(event.target.value)}
+                className={inputClass}
+              />
+            </div>
+            <div>
+              <label className={labelClass} htmlFor="wa-hotel-checkout">Check-out</label>
+              <input
+                id="wa-hotel-checkout"
+                type="date"
+                value={hotelCheckOut}
+                onChange={(event) => setHotelCheckOut(event.target.value)}
+                className={inputClass}
+              />
+            </div>
             <div className="flex items-end">
-              <button type="submit" className={searchButtonClass}>
-                <Search className="h-3.5 w-3.5" /> Search holidays
+              <button type="submit" className={buttonClass}>
+                <MessageCircle className="h-3.5 w-3.5" /> Ask for hotel options on WhatsApp
               </button>
             </div>
           </form>
         ) : null}
 
         {tab === "visa" ? (
-          <form onSubmit={searchVisa} className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_auto]">
+          <form onSubmit={submitVisa} className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_auto]">
             <div>
-              <label className={labelClass} htmlFor="travel-visa-country">Destination country</label>
-              <div className="relative">
-                <FileCheck2 className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
-                <select
-                  id="travel-visa-country"
-                  value={visaCountry}
-                  onChange={(event) => setVisaCountry(event.target.value)}
-                  className={cn(inputClass, "appearance-none pl-9")}
-                >
-                  <option value="">All visa destinations</option>
-                  {visaCountries.map((country) => (
-                    <option key={country} value={country}>{country}</option>
-                  ))}
-                </select>
-              </div>
+              <label className={labelClass} htmlFor="wa-visa-country">Country</label>
+              <select
+                id="wa-visa-country"
+                value={visaCountry}
+                onChange={(event) => setVisaCountry(event.target.value)}
+                className={inputClass}
+              >
+                <option value="">Please advise me</option>
+                {visaCountries.map((country) => (
+                  <option key={country} value={country}>{country}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className={labelClass} htmlFor="wa-visa-applicants">Applicants</label>
+              <select
+                id="wa-visa-applicants"
+                value={visaApplicants}
+                onChange={(event) => setVisaApplicants(event.target.value)}
+                className={inputClass}
+              >
+                {["1 applicant", "2 applicants", "3 applicants", "Family application"].map((option) => (
+                  <option key={option} value={option}>{option}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className={labelClass} htmlFor="wa-visa-date">Planned travel date</label>
+              <input
+                id="wa-visa-date"
+                type="date"
+                value={visaDate}
+                onChange={(event) => setVisaDate(event.target.value)}
+                className={inputClass}
+              />
             </div>
             <div className="flex items-end">
-              <p className="flex h-11 items-center gap-1.5 text-[10.5px] leading-4 text-slate-400">
-                <Users className="h-3.5 w-3.5 shrink-0" /> Family and group applications welcome.
-              </p>
-            </div>
-            <div className="flex items-end">
-              <button type="submit" className={searchButtonClass}>
-                <Search className="h-3.5 w-3.5" /> Explore visas
+              <button type="submit" className={buttonClass}>
+                <MessageCircle className="h-3.5 w-3.5" /> Ask about this visa on WhatsApp
               </button>
             </div>
           </form>
         ) : null}
 
         {tab === "hajj" ? (
-          <form onSubmit={searchHajj} className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_auto]">
+          <form onSubmit={submitHajj} className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_auto]">
             <div>
-              <label className={labelClass} htmlFor="travel-hajj-kind">Pilgrimage</label>
-              <div className="relative">
-                <Landmark className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
-                <select
-                  id="travel-hajj-kind"
-                  value={hajjKind}
-                  onChange={(event) => setHajjKind(event.target.value)}
-                  className={cn(inputClass, "appearance-none pl-9")}
-                >
-                  <option value="">All Hajj & Umrah packages</option>
-                  <option value="hajj">Hajj</option>
-                  <option value="umrah">Umrah</option>
-                  <option value="ramadan_umrah">Ramadan Umrah</option>
-                </select>
-              </div>
+              <label className={labelClass} htmlFor="wa-hajj-package">Package</label>
+              <select
+                id="wa-hajj-package"
+                value={hajjPackageId}
+                onChange={(event) => setHajjPackageId(event.target.value)}
+                className={inputClass}
+              >
+                <option value="">Not sure yet — advise me</option>
+                {hajjPackages.map((pkg) => (
+                  <option key={pkg.id} value={pkg.id}>
+                    {pkg.title} — {pkg.days} days — {formatMoney(pkg.price, "BDT", 0)}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className={labelClass} htmlFor="wa-hajj-pilgrims">Pilgrims</label>
+              <select
+                id="wa-hajj-pilgrims"
+                value={hajjPilgrims}
+                onChange={(event) => setHajjPilgrims(event.target.value)}
+                className={inputClass}
+              >
+                {["1 pilgrim", "2 pilgrims", "3 pilgrims", "4 pilgrims", "Family / group of 5+"].map((option) => (
+                  <option key={option} value={option}>{option}</option>
+                ))}
+              </select>
             </div>
             <div className="flex items-end">
-              <p className="flex h-11 items-center gap-1.5 text-[10.5px] leading-4 text-slate-400">
-                <CalendarDays className="h-3.5 w-3.5 shrink-0" /> Departures through the next 12 months.
-              </p>
-            </div>
-            <div className="flex items-end">
-              <button type="submit" className={searchButtonClass}>
-                <Search className="h-3.5 w-3.5" /> View packages
+              <button type="submit" className={buttonClass}>
+                <MessageCircle className="h-3.5 w-3.5" /> Enquire about this package on WhatsApp
               </button>
             </div>
           </form>
         ) : null}
       </div>
+
+      <p className="mt-3 border-t border-slate-100 pt-2.5 text-[10.5px] leading-4 text-slate-400">
+        Submitting opens WhatsApp with your request pre-filled — no account, no online payment. A specialist replies with
+        availability and a written quote.
+      </p>
     </div>
   );
 }

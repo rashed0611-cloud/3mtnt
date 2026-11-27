@@ -481,7 +481,7 @@ export default async function FlightSearchPage({ searchParams }: { searchParams:
               </a>
             </p>
             <p className="mt-3 text-[10.5px] leading-4 text-slate-500">
-              Sunday–Thursday, 9:00–18:00 (Asia/Dhaka). Mention your reference if you already sent a search.
+              Saturday–Thursday, 9:00 am – 7:00 pm. Mention your reference if you already sent a search.
             </p>
           </div>
         </aside>

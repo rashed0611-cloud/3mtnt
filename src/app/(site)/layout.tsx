@@ -82,6 +82,8 @@ export default async function PublicLayout({ children }: { children: React.React
         logoUrl={appearance.brand.logoUrl}
         logoText={db.settings.logoText}
         tagline={appearance.brand.logoTagline}
+        phone={db.settings.phone}
+        whatsapp={appearance.brand.whatsapp || undefined}
       />
       <main>{children}</main>
       <SiteFooter settings={db.settings} />

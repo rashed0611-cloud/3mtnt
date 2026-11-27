@@ -7,14 +7,19 @@ import { fallbackImage } from "@/lib/fallback-image";
 import { PhotoStrip } from "@/components/public/photo-strip";
 import { listCatalogCovers, listImagesForProduct } from "@/lib/media";
 import { coverOverlayStyle, packageCoverOverlay } from "@/lib/package-covers";
-import { formatDate, formatMoney, percent, titleCase } from "@/lib/utils";
+import { packageDays } from "@/lib/site-facts";
+import { formatMoney, percent, titleCase } from "@/lib/utils";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
   const db = await getPublicDatabase();
   const pkg = db.hajjPackages.find((item) => item.id === id);
   if (!pkg) return { title: "Package not found" };
-  return { title: pkg.title, description: `${pkg.tier} ${pkg.kind.replace(/_/g, " ")} package departing ${pkg.departureDate}.` };
+  const days = packageDays(pkg.departureDate, pkg.returnDate);
+  return {
+    title: pkg.title,
+    description: `${pkg.tier} ${pkg.kind.replace(/_/g, " ")} package${days ? ` — ${days} days` : ""}. Departure dates are confirmed on enquiry.`,
+  };
 }
 
 export default async function HajjPackageDetailPage({ params }: { params: Promise<{ id: string }> }) {
@@ -68,8 +73,7 @@ export default async function HajjPackageDetailPage({ params }: { params: Promis
               </p>
               <h1 className="mt-1 max-w-3xl text-[28px] font-bold leading-tight tracking-tight sm:text-[38px]">{pkg.title}</h1>
               <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-2 text-[11.5px] text-white/85">
-                <span className="inline-flex items-center gap-1"><CalendarDays className="h-3.5 w-3.5" /> Departs {formatDate(pkg.departureDate)}</span>
-                <span className="inline-flex items-center gap-1"><CalendarDays className="h-3.5 w-3.5" /> Returns {formatDate(pkg.returnDate)}</span>
+                <span className="inline-flex items-center gap-1"><CalendarDays className="h-3.5 w-3.5" /> {packageDays(pkg.departureDate, pkg.returnDate)} days · Departure dates confirmed on enquiry</span>
                 <span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5" /> Makkah & Madinah</span>
               </div>
             </div>
@@ -133,9 +137,9 @@ export default async function HajjPackageDetailPage({ params }: { params: Promis
               <h2 className="text-[19px] font-bold tracking-tight text-ink">Payment milestones</h2>
               <div className="mt-3 grid gap-2 sm:grid-cols-3">
                 {[
-                  { stage: "Booking deposit", amount: "30%", note: "Confirms your seat" },
-                  { stage: "Second payment", amount: "40%", note: "Due 90 days before" },
-                  { stage: "Final balance", amount: "30%", note: "Due 30 days before" },
+                  { stage: "Booking deposit", amount: "30%", note: "Confirms your seat once availability is verified and quoted in writing" },
+                  { stage: "Second payment", amount: "40%", note: "While your documents, visa and group file are processed" },
+                  { stage: "Final balance", amount: "30%", note: "Before departure — every payment receipted in writing" },
                 ].map((milestone) => (
                   <div key={milestone.stage} className="rounded-xl border border-slate-200 bg-slate-50/60 p-3.5">
                     <p className="text-[15px] font-bold text-ink">{milestone.amount}</p>
@@ -158,13 +162,14 @@ export default async function HajjPackageDetailPage({ params }: { params: Promis
               <dl className="mt-4 space-y-2 border-t border-slate-100 pt-3 text-[11.5px]">
                 <div className="flex justify-between"><dt className="text-slate-500">Package type</dt><dd className="font-medium text-ink">{pkg.kind === "ramadan_umrah" ? "Ramadan Umrah" : titleCase(pkg.kind)}</dd></div>
                 <div className="flex justify-between"><dt className="text-slate-500">Tier</dt><dd className="font-medium text-ink">{pkg.tier}</dd></div>
-                <div className="flex justify-between"><dt className="text-slate-500">Departure</dt><dd className="font-medium text-ink">{formatDate(pkg.departureDate)}</dd></div>
+                <div className="flex justify-between"><dt className="text-slate-500">Duration</dt><dd className="font-medium text-ink">{packageDays(pkg.departureDate, pkg.returnDate)} days</dd></div>
+                <div className="flex justify-between"><dt className="text-slate-500">Departure</dt><dd className="font-medium text-ink">Confirmed on enquiry</dd></div>
               </dl>
               <div className="mt-4 space-y-2">
                 <Link href={`/contact?interest=${interest}`} className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-[12px] font-semibold text-white transition hover:bg-primary-strong">
                   Reserve my seat <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
-                <a href="tel:+8801700000000" className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-slate-200 px-4 py-2.5 text-[12px] font-semibold text-slate-600 transition hover:border-primary/30 hover:text-primary">
+                <a href={`tel:${db.settings.phone.replace(/[\s-]/g, "")}`} className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-slate-200 px-4 py-2.5 text-[12px] font-semibold text-slate-600 transition hover:border-primary/30 hover:text-primary">
                   <Phone className="h-3.5 w-3.5" /> Speak to the desk
                 </a>
               </div>

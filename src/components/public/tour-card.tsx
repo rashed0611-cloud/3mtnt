@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { ArrowUpRight, CalendarDays, MapPin, Star, Users } from "lucide-react";
+import { ArrowUpRight, CalendarDays, Check, MapPin, MessageCircle, Users } from "lucide-react";
 import type { Tour } from "@/lib/types";
 import { fallbackImage } from "@/lib/fallback-image";
 import { gradientFor, destinationInitials } from "@/lib/public";
+import { waLink } from "@/lib/site-facts";
 import { formatMoney, titleCase } from "@/lib/utils";
 
 export function TourCard({ tour, coverUrl }: { tour: Tour; coverUrl?: string }) {
@@ -34,26 +35,42 @@ export function TourCard({ tour, coverUrl }: { tour: Tour; coverUrl?: string }) 
           <span className="inline-flex items-center gap-1"><CalendarDays className="h-3 w-3" /> {tour.durationDays} days</span>
           <span className="text-slate-300">·</span>
           <span className="inline-flex items-center gap-1"><Users className="h-3 w-3" /> {tour.capacity} seats</span>
-          <span className="ml-auto inline-flex items-center gap-0.5 font-semibold text-amber-600">
-            <Star className="h-3 w-3 fill-amber-400 text-amber-400" /> {tour.featured ? "4.9" : "4.7"}
-          </span>
         </div>
         <Link href={`/tours/${tour.slug}`}>
           <h3 className="mt-2 line-clamp-2 text-[14px] font-semibold leading-snug text-ink transition group-hover:text-primary">{tour.title}</h3>
         </Link>
-        <p className="mt-1.5 line-clamp-2 text-[11.5px] leading-5 text-slate-500">{tour.description}</p>
+        {tour.inclusions.length ? (
+          <ul className="mt-2 space-y-1">
+            {tour.inclusions.slice(0, 3).map((item) => (
+              <li key={item} className="flex items-start gap-1.5 text-[11.5px] leading-5 text-slate-500">
+                <Check className="mt-1 h-3 w-3 shrink-0 text-emerald-500" /> {item}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-1.5 line-clamp-2 text-[11.5px] leading-5 text-slate-500">{tour.description}</p>
+        )}
         <div className="mt-3 flex items-end justify-between border-t border-slate-100 pt-3">
           <div>
             <p className="text-[9.5px] uppercase tracking-wide text-slate-400">From / adult</p>
             <p className="text-[16px] font-bold text-ink">{formatMoney(tour.adultPrice, "BDT", 0)}</p>
+            <p className="text-[9.5px] text-slate-400">Child rate is 65% of the adult price</p>
           </div>
-          <Link
-            href={`/tours/${tour.slug}`}
-            className="inline-flex items-center gap-1 rounded-full border border-slate-200 px-3 py-1.5 text-[11px] font-semibold text-slate-600 transition hover:border-primary/30 hover:text-primary"
+          <a
+            href={waLink(`Assalamu Alaikum! I want to ask about the holiday "${tour.title}" (${tour.destination}).`)}
+            target="_blank"
+            rel="noreferrer noopener"
+            className="inline-flex items-center gap-1 rounded-full bg-primary px-3 py-1.5 text-[11px] font-semibold text-white transition hover:bg-primary-strong"
           >
-            View trip <ArrowUpRight className="h-3 w-3" />
-          </Link>
+            <MessageCircle className="h-3 w-3" /> Enquire
+          </a>
         </div>
+        <Link
+          href={`/tours/${tour.slug}`}
+          className="mt-2.5 inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 transition hover:text-primary"
+        >
+          View trip details <ArrowUpRight className="h-3 w-3" />
+        </Link>
       </div>
     </article>
   );

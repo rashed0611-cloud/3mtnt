@@ -241,7 +241,7 @@ export default async function FlightsPage() {
             <p className="mt-1">
               Call <a href={`tel:${settings.phone.replace(/\s+/g, "")}`} className="font-medium text-primary hover:underline">{settings.phone}</a>{" "}
               or email <a href={`mailto:${settings.email}`} className="font-medium text-primary hover:underline">{settings.email}</a>. Office hours
-              are Sunday–Thursday, 9:00–18:00 (Asia/Dhaka).
+              are Saturday–Thursday, 9:00 am – 7:00 pm.
             </p>
           </div>
 

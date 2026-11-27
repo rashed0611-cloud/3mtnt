@@ -19,7 +19,7 @@ export const DEFAULT_HOMEPAGE: HomepageContent = {
   headline: "Discover the",
   highlight: "Extraordinary",
   subtitle:
-    "Curated holidays, flight fares, hotel stays, visa files and pilgrimage packages — planned by the same Dhaka team that sees your booking through to the return flight.",
+    "Curated holidays, flight fares, hotel stays, visa files and pilgrimage packages — planned by the same Feni team that sees your booking through to the return flight.",
   primaryLabel: "Explore holidays",
   primaryHref: "/tours",
   secondaryLabel: "Plan with AI",
@@ -86,7 +86,7 @@ export const DEFAULT_APPEARANCE: SiteAppearance = {
   seo: {
     title: "3M Tours & Travels — Holidays, flights, hotels and pilgrimage",
     description:
-      "Search holidays, flights, hotel stays, visa services and Hajj & Umrah packages from 3M Tours & Travels. Transparent BDT pricing, confirmed by a real Dhaka travel desk.",
+      "Search holidays, flights, hotel stays, visa services and Hajj & Umrah packages from 3M Tours & Travels. Transparent BDT pricing, confirmed by a real Feni travel desk.",
     ogImageUrl: "/media/hero-maldives-bungalows.jpg",
   },
 };
@@ -155,8 +155,8 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
   tagline: "Travel operations, without the spreadsheets.",
   legalName: "3M Tours & Travels Ltd.",
   email: "hello@3mtnt.com",
-  phone: "+880 1711 000 000",
-  address: "House 12, Road 7, Banani, Dhaka 1213, Bangladesh",
+  phone: "+8801859180732",
+  address: "116, Feni Garden City, Feni, Bangladesh",
   defaultCurrency: "BDT",
   timezone: "Asia/Dhaka",
   invoicePrefix: "INV",

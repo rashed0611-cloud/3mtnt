@@ -6,7 +6,8 @@ import { getPublicDatabase } from "@/lib/db/public";
 import { fallbackImage } from "@/lib/fallback-image";
 import { listCatalogCovers, listProductImages } from "@/lib/media";
 import { pageAccentStyle, pageContent } from "@/lib/site-pages";
-import { formatDate, formatMoney, percent, titleCase } from "@/lib/utils";
+import { packageDays } from "@/lib/site-facts";
+import { formatMoney, percent, titleCase } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Hajj & Umrah packages",
@@ -107,7 +108,7 @@ export default async function HajjUmrahPage({
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h2 className="text-[22px] font-bold tracking-tight text-ink">Pilgrimage packages</h2>
-            <p className="mt-1 text-[12px] text-slate-500">Departure dates, occupancy and pricing shown live from the pilgrimage desk.</p>
+            <p className="mt-1 text-[12px] text-slate-500">Occupancy and pricing shown live from the pilgrimage desk. Departure dates are confirmed on enquiry — we never print a date we cannot stand behind.</p>
           </div>
           <div className="flex flex-wrap gap-1.5">
             <Link href="/hajj-umrah" className={`rounded-full border px-3 py-1.5 text-[10.5px] font-semibold ${!params.kind ? "border-primary bg-primary text-white" : "border-slate-200 bg-white text-slate-600"}`}>All</Link>
@@ -140,10 +141,10 @@ export default async function HajjUmrahPage({
                   </div>
                   <div className="flex flex-1 flex-col p-4">
                     <div className="flex items-center justify-between text-[10.5px] text-slate-500">
-                      <span className="inline-flex items-center gap-1"><CalendarDays className="h-3 w-3" /> {formatDate(pkg.departureDate)}</span>
+                      <span className="inline-flex items-center gap-1"><CalendarDays className="h-3 w-3" /> {packageDays(pkg.departureDate, pkg.returnDate)} days</span>
                       <span className="inline-flex items-center gap-1"><MapPin className="h-3 w-3" /> Makkah</span>
                     </div>
-                    <p className="mt-2 text-[11px] text-slate-500">Returns {formatDate(pkg.returnDate)} · {pkg.capacity} seat package</p>
+                    <p className="mt-2 text-[11px] text-slate-500">Departure date confirmed on enquiry · {pkg.capacity} seat package</p>
                     <div className="mt-3">
                       <div className="flex items-center justify-between text-[10px] text-slate-500">
                         <span>{pkg.booked} of {pkg.capacity} booked</span>

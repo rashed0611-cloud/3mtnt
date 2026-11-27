@@ -90,7 +90,6 @@ export default async function TourDetailPage({ params }: { params: Promise<{ slu
             <span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5" /> {tour.destination}</span>
             <span className="inline-flex items-center gap-1"><CalendarDays className="h-3.5 w-3.5" /> {tour.durationDays} days / {tour.durationNights} nights</span>
             <span className="inline-flex items-center gap-1"><Users className="h-3.5 w-3.5" /> Up to {tour.capacity} travellers</span>
-            <span className="inline-flex items-center gap-1"><Star className="h-3.5 w-3.5 fill-amber-300 text-amber-300" /> 4.8 traveller rating</span>
           </div>
         </div>
       </section>
@@ -187,7 +186,7 @@ export default async function TourDetailPage({ params }: { params: Promise<{ slu
                 <div>
                   <p className="text-[9.5px] uppercase tracking-wide text-slate-400">From, per adult</p>
                   <p className="text-[26px] font-bold leading-tight text-ink">{formatMoney(tour.adultPrice, "BDT", 0)}</p>
-                  <p className="mt-0.5 text-[10.5px] text-slate-500">Child rate {formatMoney(tour.childPrice, "BDT", 0)}</p>
+                  <p className="mt-0.5 text-[10.5px] text-slate-500">Child rate is 65% of the adult price</p>
                 </div>
                 <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-[13px] font-bold text-primary">
                   {destinationInitials(tour.destination)}

@@ -3,17 +3,17 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowRight, Compass, Menu, Sparkles, X } from "lucide-react";
+import { ArrowRight, Compass, Menu, MessageCircle, Phone, X } from "lucide-react";
 import { LanguageMenu } from "@/components/public/language-menu";
 import { toMediaDisplayUrl } from "@/lib/media-url";
+import { SITE_CITY_LINE, SITE_PHONE_DISPLAY, waLink } from "@/lib/site-facts";
 import { cn } from "@/lib/utils";
 
 const LINKS = [
-  { label: "Flights", href: "/flights" },
-  { label: "Hotels", href: "/hotels" },
   { label: "Holidays", href: "/tours" },
-  { label: "Visa", href: "/visas" },
   { label: "Hajj & Umrah", href: "/hajj-umrah" },
+  { label: "Visa", href: "/visas" },
+  { label: "Policies", href: "/policies" },
   { label: "Contact", href: "/contact" },
 ];
 
@@ -22,18 +22,22 @@ export function SiteHeader({
   signedIn = false,
   logoUrl = "",
   logoText = "3M",
-  tagline = "& Travels",
+  phone = "",
+  whatsapp = "",
 }: {
   siteName?: string;
   signedIn?: boolean;
   logoUrl?: string;
   logoText?: string;
   tagline?: string;
+  phone?: string;
+  whatsapp?: string;
 }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
-  const words = siteName.replace(/\s*ERP\s*$/i, "").split(" ");
-  const primaryLine = words.length > 1 ? `${words[0]} ${words[1]}` : siteName;
+  const phoneDisplay = phone || SITE_PHONE_DISPLAY;
+  const phoneHref = `tel:${phoneDisplay.replace(/[\s-]/g, "")}`;
+  const chatHref = waLink("Assalamu Alaikum! I want to ask about a trip.", whatsapp || phoneDisplay);
 
   useEffect(() => {
     setOpen(false);
@@ -52,8 +56,8 @@ export function SiteHeader({
             </span>
           )}
           <span className="leading-tight">
-            <span className="block text-[15px] font-bold tracking-tight text-ink">{primaryLine}</span>
-            <span className="block text-[9px] font-semibold uppercase tracking-[0.22em] text-slate-400">{tagline}</span>
+            <span className="block text-[15px] font-bold tracking-tight text-ink">{siteName}</span>
+            <span className="block text-[9px] font-semibold uppercase tracking-[0.22em] text-slate-400">{SITE_CITY_LINE}</span>
           </span>
         </Link>
 
@@ -76,17 +80,9 @@ export function SiteHeader({
         </nav>
 
         <div className="hidden items-center gap-2 lg:flex">
-          <Link
-            href="/plan"
-            className={cn(
-              "inline-flex items-center gap-1.5 rounded-full border px-3 py-2 text-[12px] font-semibold transition",
-              pathname.startsWith("/plan")
-                ? "border-primary/30 bg-primary/10 text-primary"
-                : "border-slate-200 text-slate-600 hover:border-primary/30 hover:text-primary",
-            )}
-          >
-            <Sparkles className="h-3.5 w-3.5" /> Plan with AI
-          </Link>
+          <a href={phoneHref} className="inline-flex items-center gap-1.5 px-1 text-[12.5px] font-semibold text-ink transition hover:text-primary">
+            <Phone className="h-3.5 w-3.5 text-primary" /> {phoneDisplay}
+          </a>
           <LanguageMenu />
           <Link
             href={signedIn ? "/admin" : "/login"}
@@ -114,7 +110,13 @@ export function SiteHeader({
       {open ? (
         <div className="border-t border-slate-200 bg-white px-4 pb-4 pt-2 lg:hidden">
           <nav className="grid gap-1" aria-label="Mobile navigation">
-            {LINKS.map((link) => (
+            {[
+              { label: "Holiday packages", href: "/tours" },
+              { label: "Hajj & Umrah", href: "/hajj-umrah" },
+              { label: "Visa services", href: "/visas" },
+              { label: "Policies", href: "/policies" },
+              { label: "Contact & office hours", href: "/contact" },
+            ].map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
@@ -126,13 +128,20 @@ export function SiteHeader({
             ))}
           </nav>
           <div className="mt-3 grid gap-2 border-t border-slate-100 pt-3">
-            <Link
-              href="/plan"
-              onClick={() => setOpen(false)}
+            <a
+              href={phoneHref}
               className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-primary px-4 py-2.5 text-[12.5px] font-semibold text-white"
             >
-              <Sparkles className="h-4 w-4" /> Plan with AI
-            </Link>
+              <Phone className="h-4 w-4" /> Call {phoneDisplay}
+            </a>
+            <a
+              href={chatHref}
+              target="_blank"
+              rel="noreferrer noopener"
+              className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-[12.5px] font-semibold text-emerald-700"
+            >
+              <MessageCircle className="h-4 w-4" /> Chat on WhatsApp
+            </a>
             <Link
               href={signedIn ? "/admin" : "/login"}
               onClick={() => setOpen(false)}

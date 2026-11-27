@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 const FAQS = [
   {
     question: "Do you take payment online?",
-    answer: "Not through this website. Your specialist confirms availability and sends a secure payment link or invoice before any payment is due.",
+    answer: "No — no payment is taken on this website. Your specialist confirms availability and sends a written quote first. When you are ready to book, they share the payment details for the 30% deposit (bKash, Nagad or bank transfer), and every payment you make gets a written receipt.",
   },
   {
     question: "How quickly will I hear back?",

@@ -78,7 +78,7 @@ export default async function PlanPage() {
               </div>
 
               <p className="mt-5 text-[11px] text-white/60">
-                Holidays from {formatMoney(fromPrice, "BDT", 0)} per adult · reviewed by the Dhaka travel desk · no payment online
+                Holidays from {formatMoney(fromPrice, "BDT", 0)} per adult · reviewed by the Feni travel desk · no payment online
               </p>
             </div>
 
