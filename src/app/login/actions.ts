@@ -66,5 +66,5 @@ export async function loginAction(_prev: LoginState, formData: FormData): Promis
 
 export async function logoutAction() {
   await clearSession();
-  redirect("/login");
+  redirect("/");
 }
